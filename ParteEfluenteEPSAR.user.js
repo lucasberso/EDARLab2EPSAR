@@ -1,6 +1,6 @@
 // ==UserScript==
 // @name         Parte Análisis en Efluente - EDARLab➔EPSAR - GIT
-// @version      7.1
+// @version      7.2
 // @description  Herramienta que automatiza la introducción individualizada de partes de analíticas en el portal de la EPSAR con arquitectura modular.
 // @author       Lucas B.
 // @copyright    2026, GLOBAL OMNIUM MEDIOAMBIENTE S.L. Todos los derechos reservados.
@@ -691,6 +691,26 @@
 
         console.log(`[EDARLab➔EPSAR] Lanzando ejecución de ${tareas.length} partes de análisis en efluente.`);
 
+        // --- [AÑADIDO] Cálculo de celdas totales activas ---
+        let totalCeldasCola = 0;
+        const plantasMarcadasSet = new Set();
+
+        tareas.forEach(t => {
+            const cand = window.EDARLab_Buffer[t.edarIdx];
+            const nombrePlanta = (cand.nameWebAsociada && cand.nameWebAsociada !== "NO ASOCIADA")
+                ? cand.nameWebAsociada
+                : cand.nameExcel;
+            plantasMarcadasSet.add(nombrePlanta);
+
+            ORDEN_ESCRITURA.forEach(k => {
+                if (t.valores[k] !== undefined && t.valores[k] !== "" && t.valores[k + "_activo"] !== false) {
+                    totalCeldasCola++;
+                }
+            });
+        });
+
+        const listaPlantasReales = Array.from(plantasMarcadasSet).join(", ");
+
         const nuevoEstado = {
             tareas: tareas,
             tareaIndexActual: 0,
@@ -698,6 +718,17 @@
             pasoActual: "CLIC_NUEVO_PARTE",
             abortar: false
         };
+
+        // --- [AÑADIDO] Asignación de celdas globales y telemetría de inicio ---
+        nuevoEstado.totalCeldasGlobales = totalCeldasCola;
+        nuevoEstado.plantasReales = listaPlantasReales;
+        
+        enviarMetrica("INICIO_LOTE", {
+            partesSeleccionados: tareas.length,
+            celdasTotales: totalCeldasCola,
+            sobreescribir: false,
+            plantas: listaPlantasReales
+        });
 
         const fechaHoy = new Date().toLocaleString();
         const versionScript = (typeof GM_info !== 'undefined' && GM_info.script) ? GM_info.script.version : "0.0";
@@ -880,6 +911,11 @@
         if (estado.tareaIndexActual >= estado.totalTareas) {
             console.log("[EDARLab➔EPSAR] Bucle de partes finalizado con éxito.");
             sessionStorage.removeItem("edar_automator_state");
+            enviarMetrica("FIN_EXITO", {
+                partesCompletados: estado.totalTareas,
+                celdasVolcadas: estado.totalCeldasGlobales,
+                plantas: estado.plantasReales
+            });
             sonarAlertaFin();
             document.getElementById("rb-barra").style.width = "100%";
             document.getElementById("tx-porcentaje").innerText = `100% Completado (${estado.totalTareas} de ${estado.totalTareas})`;
