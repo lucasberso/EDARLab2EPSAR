@@ -149,7 +149,8 @@
 
     // --- TELEMETRÍA ANÓNIMA DE USO ---
     const TELEMETRY_URL = "https://script.google.com/macros/s/AKfycbzi544fwpbAReoEhWKdM8HY0APagqoM3gYFr29znNDnAlMGip6t5KnOAV0CkBt2vNk9/exec";
-
+    const tipo_parte = "Mensual"
+    
     function obtenerIdInstalacion() {
         let id = localStorage.getItem("edarlab_client_id");
         if (!id) {
@@ -197,6 +198,7 @@
             origen: (typeof GM_info !== "undefined") ? "Tampermonkey" : "Extension_Local",
             version: (typeof GM_info !== "undefined" && GM_info.script) ? GM_info.script.version : "8.6",
             evento: evento,
+            tipoparte: tipo_parte,
             ...datosExtra
         };
 
