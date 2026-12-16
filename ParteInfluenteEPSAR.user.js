@@ -1,6 +1,6 @@
 // ==UserScript==
 // @name         Parte Análisis en Influente - EDARLab➔EPSAR - GIT
-// @version      7.0
+// @version      7.1
 // @description  Herramienta que automatiza la introducción individualizada de partes de analíticas en el portal de la EPSAR con arquitectura modular.
 // @author       Lucas B.
 // @copyright    2026, GLOBAL OMNIUM MEDIOAMBIENTE S.L. Todos los derechos reservados.
@@ -211,6 +211,78 @@
     };
 
     const delay = ms => new Promise(res => setTimeout(res, ms));
+    
+    // --- TELEMETRÍA ANÓNIMA DE USO ---
+    const TELEMETRY_URL = "https://script.google.com/macros/s/AKfycbzi544fwpbAReoEhWKdM8HY0APagqoM3gYFr29znNDnAlMGip6t5KnOAV0CkBt2vNk9/exec";
+    const tipo_parte = "Influente"
+    
+    function obtenerIdInstalacion() {
+        let id = localStorage.getItem("edarlab_client_id");
+        if (!id) {
+            id = "usr_" + Math.random().toString(36).substring(2, 10) + Date.now().toString(36);
+            localStorage.setItem("edarlab_client_id", id);
+        }
+        return id;
+    }
+    
+    function obtenerUsuarioEPSAR() {
+        // 1. Busca en la página actual
+        let el = document.getElementById("ctl00_LabelUsuario") || document.querySelector(".label_usuario");
+        
+        // 2. Si no está, busca dentro de los iframes de la página
+        if (!el) {
+            const iframes = document.querySelectorAll("iframe");
+            for (const frame of iframes) {
+                try {
+                    el = frame.contentDocument?.getElementById("ctl00_LabelUsuario") || frame.contentDocument?.querySelector(".label_usuario");
+                    if (el) break;
+                } catch (e) {}
+            }
+        }
+
+        if (el && el.textContent) {
+            const limpio = el.textContent.replace(/^Usuario:\s*/i, "").trim();
+            if (limpio) return limpio;
+        }
+
+        // Respaldo si realmente no existe en el DOM
+        let idFallback = localStorage.getItem("edarlab_client_id");
+        if (!idFallback) {
+            idFallback = "usr_" + Math.random().toString(36).substring(2, 8);
+            localStorage.setItem("edarlab_client_id", idFallback);
+        }
+        return idFallback;
+    }
+    
+    function enviarMetrica(evento, datosExtra = {}) {
+        if (!TELEMETRY_URL || TELEMETRY_URL.includes("PEGA_AQUI")) return;
+
+        const payload = {
+            fecha: new Date().toISOString(),
+            usuario: obtenerUsuarioEPSAR(), // Enviará "bcamp"
+            origen: (typeof GM_info !== "undefined") ? "Tampermonkey" : "Extension_Local",
+            version: (typeof GM_info !== "undefined" && GM_info.script) ? GM_info.script.version : "8.6",
+            evento: evento,
+            tipoparte: tipo_parte,
+            ...datosExtra
+        };
+
+        fetch(TELEMETRY_URL, {
+            method: "POST",
+            mode: "no-cors",
+            credentials: "omit", // <--- Esta es la línea que debes tener
+            keepalive: true,
+            body: JSON.stringify(payload)
+        }).catch(() => {});
+    }
+    function obtenerPlantasSeleccionadas() {
+        return (window.EDARLab_Buffer || [])
+            .filter(c => c.procesar === true)
+            .map(c => (c.nameWebAsociada && c.nameWebAsociada !== "NO ASOCIADA") ? c.nameWebAsociada : c.nameExcel)
+            .join(", ");
+    }
+
+    //
 
     function buscarMejorCoincidenciaWeb(nombreExcel) {
         const r = document.getElementById(SELECTORS.FILTRO_EDAR);
@@ -618,6 +690,16 @@
 
         console.log(`[EDARLab➔EPSAR] Lanzando ejecución de ${tareas.length} partes de análisis en influente.`);
 
+        // --- [AÑADIDO] Cálculo de celdas totales activas ---
+        let totalCeldasCola = 0;
+        tareas.forEach(t => {
+            ORDEN_ESCRITURA.forEach(k => {
+                if (t.valores[k] !== undefined && t.valores[k] !== "" && t.valores[k + "_activo"] !== false) {
+                    totalCeldasCola++;
+                }
+            });
+        });
+
         const nuevoEstado = {
             tareas: tareas,
             tareaIndexActual: 0,
@@ -625,6 +707,16 @@
             pasoActual: "CLIC_NUEVO_PARTE",
             abortar: false
         };
+
+        // --- [AÑADIDO] Asignación de celdas globales y telemetría de inicio ---
+        nuevoEstado.totalCeldasGlobales = totalCeldasCola;
+
+        enviarMetrica("INICIO_LOTE", {
+            partesSeleccionados: tareas.length,
+            celdasTotales: totalCeldasCola,
+            sobreescribir: false,
+            plantas: obtenerPlantasSeleccionadas()
+        });
 
         const fechaHoy = new Date().toLocaleString();
         const versionScript = (typeof GM_info !== 'undefined' && GM_info.script) ? GM_info.script.version : "0.0";
@@ -807,6 +899,11 @@
         if (estado.tareaIndexActual >= estado.totalTareas) {
             console.log("[EDARLab➔EPSAR] Bucle de partes finalizado con éxito.");
             sessionStorage.removeItem("edar_automator_state");
+            enviarMetrica("FIN_EXITO", {
+                partesCompletados: estado.totalTareas,
+                celdasVolcadas: estado.totalCeldasGlobales,
+                plantas: obtenerPlantasSeleccionadas()
+            });
             sonarAlertaFin();
             document.getElementById("rb-barra").style.width = "100%";
             document.getElementById("tx-porcentaje").innerText = `100% Completado (${estado.totalTareas} de ${estado.totalTareas})`;
