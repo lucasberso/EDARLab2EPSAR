@@ -1,6 +1,6 @@
 // ==UserScript==
 // @name         Parte Análisis en Influente - EDARLab➔EPSAR - GIT
-// @version      7.2
+// @version      7.3
 // @description  Herramienta que automatiza la introducción individualizada de partes de analíticas en el portal de la EPSAR con arquitectura modular.
 // @author       Lucas B.
 // @copyright    2026, GLOBAL OMNIUM MEDIOAMBIENTE S.L. Todos los derechos reservados.
@@ -22,12 +22,12 @@
     console.log(`[EDARLab➔EPSAR] Día del mes: ${diaDelMes}. Factor de retraso aplicado: x${FACTOR_SATURACION}`);
 
     const CONFIG_PAUSAS = {
-        POST_CELDA: () => (2000 + Math.random() * 500) * FACTOR_SATURACION,
+        POST_CELDA: () => (1000 + Math.random() * 500) * FACTOR_SATURACION,
         ASIMILACION_DESPLEGABLE: (5000 + Math.random() * 3000) * FACTOR_SATURACION,
-        RENDERIZADO_TABLA: (10000 + Math.random() * 5000) * FACTOR_SATURACION,
-        PRE_RECALCULA: (20000 + Math.random() * 5000) * FACTOR_SATURACION,
-        POST_RECALCULA: (15000 + Math.random() * 5000) * FACTOR_SATURACION,
-        TRANSICION_PLANTA: (15000 + Math.random() * 5000) * FACTOR_SATURACION
+        RENDERIZADO_TABLA: (10000 + Math.random() * 3000) * FACTOR_SATURACION,
+        PRE_RECALCULA: (15000 + Math.random() * 3000) * FACTOR_SATURACION,
+        POST_RECALCULA: (15000 + Math.random() * 3000) * FACTOR_SATURACION,
+        TRANSICION_PLANTA: (15000 + Math.random() * 3000) * FACTOR_SATURACION
     };
 
     const STYLE = {
@@ -977,19 +977,19 @@
 
             // Subpaso 1: Introduciendo fecha
             actualizarProgresoVisual(estado, 1);
-            await delay(CONFIG_PAUSAS.ASIMILACION_DESPLEGABLE);
+            await delay(CONFIG_PAUSAS.);
             document.getElementById("tx-progreso-detalle").innerText = `Escribiendo fecha...`;
             await escribirFechaFormulario(tareaActual.fecha);
 
             // Subpaso 2: Definiendo tipo de análisis
             actualizarProgresoVisual(estado, 2);
-            await delay(CONFIG_PAUSAS.ASIMILACION_DESPLEGABLE);
+            await delay(CONFIG_PAUSAS.);
             document.getElementById("tx-progreso-detalle").innerText = `Configurando tipo de muestreo...`;
             configurarMuestreoFormulario(tareaActual.muestreo);
 
             // Subpaso 3: Introduciendo parámetros
             actualizarProgresoVisual(estado, 3);
-            await delay(CONFIG_PAUSAS.ASIMILACION_DESPLEGABLE);
+            await delay(CONFIG_PAUSAS.);
             document.getElementById("tx-progreso-detalle").innerText = `Escribiendo parámetros...`;
             await escribirValoresQuimicos(tareaActual.valores);
 
