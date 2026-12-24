@@ -1,6 +1,6 @@
 // ==UserScript==
 // @name         Parte Análisis en Efluente - EDARLab➔EPSAR - GIT
-// @version      7.2
+// @version      7.3
 // @description  Herramienta que automatiza la introducción individualizada de partes de analíticas en el portal de la EPSAR con arquitectura modular.
 // @author       Lucas B.
 // @copyright    2026, GLOBAL OMNIUM MEDIOAMBIENTE S.L. Todos los derechos reservados.
@@ -23,12 +23,12 @@
     console.log(`[EDARLab➔EPSAR] Día del mes: ${diaDelMes}. Factor de retraso aplicado: x${FACTOR_SATURACION}`);
 
     const CONFIG_PAUSAS = {
-        POST_CELDA: () => (2000 + Math.random() * 500) * FACTOR_SATURACION,
-        ASIMILACION_DESPLEGABLE: (5000 + Math.random() * 3000) * FACTOR_SATURACION,
-        RENDERIZADO_TABLA: (10000 + Math.random() * 5000) * FACTOR_SATURACION,
-        PRE_RECALCULA: (20000 + Math.random() * 5000) * FACTOR_SATURACION,
-        POST_RECALCULA: (15000 + Math.random() * 5000) * FACTOR_SATURACION,
-        TRANSICION_PLANTA: (15000 + Math.random() * 5000) * FACTOR_SATURACION
+        POST_CELDA: () => (1000 + Math.random() * 500) * FACTOR_SATURACION,
+        ASIMILACION_DESPLEGABLE: (5000 + Math.random() * 2000) * FACTOR_SATURACION,
+        RENDERIZADO_TABLA: (10000 + Math.random() * 3000) * FACTOR_SATURACION,
+        PRE_RECALCULA: (15000 + Math.random() * 3000) * FACTOR_SATURACION,
+        POST_RECALCULA: (15000 + Math.random() * 3000) * FACTOR_SATURACION,
+        TRANSICION_PLANTA: (15000 + Math.random() * 3000) * FACTOR_SATURACION
     };
 
     const STYLE = {
