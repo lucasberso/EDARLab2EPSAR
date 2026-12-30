@@ -1,6 +1,6 @@
 // ==UserScript==
 // @name         Parte Análisis en Influente - EDARLab➔EPSAR - GIT
-// @version      7.3
+// @version      7.4
 // @description  Herramienta que automatiza la introducción individualizada de partes de analíticas en el portal de la EPSAR con arquitectura modular.
 // @author       Lucas B.
 // @copyright    2026, GLOBAL OMNIUM MEDIOAMBIENTE S.L. Todos los derechos reservados.
@@ -977,19 +977,19 @@
 
             // Subpaso 1: Introduciendo fecha
             actualizarProgresoVisual(estado, 1);
-            await delay(CONFIG_PAUSAS.);
+            await delay(CONFIG_PAUSAS.ASIMILACION_DESPLEGABLE);
             document.getElementById("tx-progreso-detalle").innerText = `Escribiendo fecha...`;
             await escribirFechaFormulario(tareaActual.fecha);
 
             // Subpaso 2: Definiendo tipo de análisis
             actualizarProgresoVisual(estado, 2);
-            await delay(CONFIG_PAUSAS.);
+            await delay(CONFIG_PAUSAS.ASIMILACION_DESPLEGABLE);
             document.getElementById("tx-progreso-detalle").innerText = `Configurando tipo de muestreo...`;
             configurarMuestreoFormulario(tareaActual.muestreo);
 
             // Subpaso 3: Introduciendo parámetros
             actualizarProgresoVisual(estado, 3);
-            await delay(CONFIG_PAUSAS.);
+            await delay(CONFIG_PAUSAS.ASIMILACION_DESPLEGABLE);
             document.getElementById("tx-progreso-detalle").innerText = `Escribiendo parámetros...`;
             await escribirValoresQuimicos(tareaActual.valores);
 
